@@ -1,8 +1,17 @@
+
 "use client";
 
+import {
+  Avatar,
+  Menu,
+  MenuItem,
+  Divider
+} from "@mui/material";
 import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { useDrawer } from "../context/DrawerContext";
+import { Badge } from "@mui/material";
+import { useEffect, useState } from "react";
 
 import {
   AppBar,
@@ -27,6 +36,9 @@ export default function AdminNavbar() {
   const { data: session } = useSession();
   const role = session?.user?.role;
   const name = session?.user?.name;
+  const [pendingCount, setPendingCount] = useState(0);
+  const [anchorEl, setAnchorEl] = useState(null);
+  const openMenu = Boolean(anchorEl);
 
   const menuItems = [
     { label: "Employee", path: "/admin/employee", roles: ["admin"] },
@@ -39,6 +51,34 @@ export default function AdminNavbar() {
   const filteredMenu = menuItems.filter((item) =>
     item.roles.includes(role)
   );
+
+  const handleAvatarClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const fetchPendingCount = async () => {
+    try {
+      const res = await fetch("/api/leave/pending-count");
+      const data = await res.json();
+      setPendingCount(data.count);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  useEffect(() => {
+    if (role === "admin") {
+      fetchPendingCount();
+
+      const interval = setInterval(fetchPendingCount, 5000);
+      return () => clearInterval(interval);
+    }
+  }, [role]);
+
 
   const handleLogout = async () => {
     await signOut({ callbackUrl: "/" });
@@ -70,26 +110,59 @@ export default function AdminNavbar() {
             HR Management
           </Typography>
 
-          <Typography sx={{ mr: 2 }}>
-            {name}
-          </Typography>
-
-          <Button
-            variant="contained"
-            color="error"
-            onClick={handleLogout}
+          <Avatar
+            onClick={handleAvatarClick}
             sx={{
-              borderRadius: 2,
-              textTransform: "none",
-              fontWeight: "bold"
+              cursor: "pointer",
+              bgcolor: "#1565c0",
+              mr: 2
             }}
           >
-            Logout
-          </Button>
+            {name?.charAt(0)}
+          </Avatar>
+
         </Toolbar>
       </AppBar>
+      <Menu
+        anchorEl={anchorEl}
+        open={openMenu}
+        onClose={handleClose}
+        anchorOrigin={{
+          vertical: "bottom",
+          horizontal: "right",
+        }}
+        transformOrigin={{
+          vertical: "top",
+          horizontal: "right",
+        }}
+      >
 
-     
+        <MenuItem disabled>
+          <strong>{name}</strong>
+        </MenuItem>
+
+        <MenuItem disabled>
+          {session?.user?.email}
+        </MenuItem>
+
+        <MenuItem disabled>
+          Role: {role}
+        </MenuItem>
+
+        <Divider />
+
+        <MenuItem
+          onClick={() => {
+            handleClose();
+            handleLogout();
+          }}
+        >
+          Logout
+        </MenuItem>
+
+      </Menu>
+
+
       <Drawer
         variant="persistent"
         anchor="left"
@@ -126,10 +199,21 @@ export default function AdminNavbar() {
               }}
             >
               <ListItemText
-                primary={item.label}
-                primaryTypographyProps={{
-                  fontWeight: 500
-                }}
+                primary={
+                  item.label === "Leave Request" && role === "admin" ? (
+                    <Box display="flex" alignItems="center" justifyContent="space-between">
+                      {item.label}
+
+                      <Badge
+                        badgeContent={pendingCount}
+                        color="error"
+                        invisible={pendingCount === 0}
+                      />
+                    </Box>
+                  ) : (
+                    item.label
+                  )
+                }
               />
             </ListItemButton>
           ))}

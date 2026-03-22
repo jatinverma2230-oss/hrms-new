@@ -9,12 +9,13 @@ import {
   Paper,
   Typography,
   Chip,
-  Box
+  Box,
+  Tooltip
 } from "@mui/material";
 import AdminNavbar from "@/app/components/navbar";
+import CheckIcon from '@mui/icons-material/Check';
 import ResponsiveContent from "@/app/components/ResponsiveContent";
-import ThumbDownOffAltIcon from '@mui/icons-material/ThumbDownOffAlt';
-import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
+import CloseIcon from '@mui/icons-material/Close';
 import { Dialog, DialogTitle, DialogContent, DialogActions, TextField } from "@mui/material";
 
 export default function LeaveRequests() {
@@ -75,19 +76,14 @@ export default function LeaveRequests() {
       renderCell: (params) => {
         if (params.row.status !== "pending") return null;
         return (
-          <Button
-            variant="contained"
-            color="success"
-            size="small"
-            onClick={() => {
+          <Tooltip title="Approve Leave" arrow>
+            <CheckIcon color="success" onClick={() => {
               setSelectedId(params.row.id);
               setStatusType("Approved");
               setAdminReason("");
               setOpen(true);
-            }}
-          >
-            <ThumbUpOffAltIcon />
-          </Button>
+            }}/>
+            </Tooltip>
         );
       }
     },
@@ -100,19 +96,14 @@ export default function LeaveRequests() {
       renderCell: (params) => {
         if (params.row.status !== "pending") return null;
         return (
-          <Button
-            variant="contained"
-            color="error"
-            size="small"
-            onClick={() => {
+          <Tooltip title="Reject Leave" arrow>
+            <CloseIcon  color="error" onClick={() => {
               setSelectedId(params.row.id);
               setStatusType("Rejected");
               setAdminReason("");
               setOpen(true);
-            }}
-          >
-            <ThumbDownOffAltIcon />
-          </Button>
+            }}/>
+            </Tooltip>
         );
       }
     },
@@ -128,6 +119,7 @@ export default function LeaveRequests() {
 
         return (
           <Chip
+          sx={{ borderRadius: 1}}
             label={value}
             color={
               value === "Approved"
@@ -154,18 +146,7 @@ export default function LeaveRequests() {
     <>
       <AdminNavbar />
 
-      <ResponsiveContent>
-      <Container
-        maxWidth="xl"
-        sx={{
-          mb: 5,
-          minHeight: "100vh",
-          background: "linear-gradient(135deg,#eef2f7,#dfe9f3)",
-          p: 4,
-          borderRadius: 1
-        }}
-      >
-
+      <ResponsiveContent>     
         <Paper
           elevation={4}
           sx={{
@@ -189,9 +170,12 @@ export default function LeaveRequests() {
                 sx={{
                   "& .MuiDataGrid-columnHeader": {
                     backgroundColor: "#1976d2", 
-                    color: "white"
+                    color: "white",
                   }
+                   
                 }}
+             
+                disableRowSelectionOnClick
               />
             </div>
 
@@ -199,7 +183,7 @@ export default function LeaveRequests() {
 
         </Paper>
 
-      </Container>
+    
       </ResponsiveContent>
 
       <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">

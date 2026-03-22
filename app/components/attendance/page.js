@@ -16,8 +16,10 @@ import {
   DialogContent,
   DialogActions,
   Button,
-  Box
+  Box,
+  Tooltip
 } from "@mui/material";
+import EyeIcon from "@mui/icons-material/RemoveRedEye";
 import AdminNavbar from "../navbar";
 import ResponsiveContent from "../ResponsiveContent";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -46,44 +48,39 @@ export default function AttendancePage() {
   const columns = [
     {
       field: "view",
-      headerName: "View",
-      flex:1, 
-      headerAlign:"center",
-      align:"center",
+      headerName: "",
+      flex: 1,
+      headerAlign: "center",
+      align: "center",
       renderCell: (params) => (
-        <Button
-          variant="contained"
-          size="small"
-          sx={{ textTransform: "none" }}
-          onClick={() =>
+      <Tooltip title="View Details" arrow>
+          <EyeIcon onClick={() =>
             viewAttendance(params.row.employee_id, params.row.date)
-          }
-        >
-          View
-        </Button>
+          }/>
+          </Tooltip>
       )
     },
-    { field: "name", headerName: "Employee", flex:1 ,headerAlign:"center",align:"center"},
+    { field: "name", headerName: "Employee", flex: 1, headerAlign: "center", align: "center" },
 
     ...(session?.user?.role === "admin"
       ? [
-        { field: "job_position", headerName: "Position", flex:1,headerAlign:"center",align:"center" },
-        { field: "department", headerName: "Department", flex:1 ,headerAlign:"center",align:"center"},
+        { field: "job_position", headerName: "Position", flex: 1, headerAlign: "center", align: "center" },
+        { field: "department", headerName: "Department", flex: 1, headerAlign: "center", align: "center" },
       ]
       : []),
 
-    { field: "date", headerName: "Date", flex:1,headerAlign:"center",align:"center" },
-    { field: "login_time", headerName: "Login", flex:1,headerAlign:"center",align:"center" },
-    { field: "logout_time", headerName: "Logout", flex:1,headerAlign:"center",align:"center" },
-    { field: "total_hours", headerName: "Working Hours", flex:1,headerAlign:"center",align:"center"}
+    { field: "date", headerName: "Date", flex: 1, headerAlign: "center", align: "center" },
+    { field: "login_time", headerName: "Login", flex: 1, headerAlign: "center", align: "center" },
+    { field: "logout_time", headerName: "Logout", flex: 1, headerAlign: "center", align: "center" },
+    { field: "total_hours", headerName: "Working Hours", flex: 1, headerAlign: "center", align: "center" }
 
 
   ];
 
   const detailsColumns = [
-    { field: "login_time", headerName: "Login Time",flex:1,headerAlign:"center",align:"center"},
-    { field: "logout_time", headerName: "Logout Time", flex:1,headerAlign:"center",align:"center"},
-    { field: "total_hrs", headerName: "Total Time", flex:1,headerAlign:"center",align:"center" }
+    { field: "login_time", headerName: "Login Time", flex: 1, headerAlign: "center", align: "center" },
+    { field: "logout_time", headerName: "Logout Time", flex: 1, headerAlign: "center", align: "center" },
+    { field: "total_hrs", headerName: "Total Time", flex: 1, headerAlign: "center", align: "center" }
   ];
 
   const fetchDepartments = async () => {
@@ -173,16 +170,6 @@ export default function AttendancePage() {
       <AdminNavbar />
 
       <ResponsiveContent>
-      <Container
-        maxWidth="xl"
-        sx={{
-          mb: 5,
-          minHeight: "100vh",
-          background: "linear-gradient(135deg,#eef2f7,#dfe9f3)",
-          p: 4,
-          borderRadius: 3
-        }}
-      >
 
         <Paper
           elevation={4}
@@ -296,7 +283,7 @@ export default function AttendancePage() {
               pageSize={5}
               getRowId={(row) => `${row.employee_id}-${row.date}`}
               sx={{
-                // width:"fit-content",
+
                 "& .MuiDataGrid-columnHeader": {
                   backgroundColor: "#1976d2",
                   color: "white",
@@ -310,7 +297,7 @@ export default function AttendancePage() {
 
         </Paper>
 
-      </Container>
+
       </ResponsiveContent>
 
 

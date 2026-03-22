@@ -59,7 +59,7 @@ export default function EmployeePage() {
   const columns = [
     {
       field: "actions",
-      headerName: "Actions",
+      headerName: "",
       flex: 1,
       headerAlign:"center",
       align:"center",
@@ -79,7 +79,7 @@ export default function EmployeePage() {
             color="error"
             onClick={() => handleDelete(params.row.id)}
           >
-            <DeleteIcon />
+            <DeleteIcon />  
           </IconButton>
         </>
       ),
@@ -101,14 +101,7 @@ export default function EmployeePage() {
       <AdminNavbar />
 
       <ResponsiveContent>
-        <Box
-          sx={{
-            minHeight: "100vh",
-            background: "linear-gradient(135deg,#eef2ff,#f8fafc)",
-            py: 1,
-          }}
-        >
-
+      
           <Container maxWidth="xl">
 
           <Paper
@@ -170,7 +163,7 @@ export default function EmployeePage() {
           </Paper>
 
         </Container>
-        </Box>
+   
       </ResponsiveContent>
     </>
   );

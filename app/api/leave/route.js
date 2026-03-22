@@ -21,32 +21,6 @@ export async function POST(req) {
 }
 
 
-// export async function GET(req) {
-
-//   const token = await getToken({
-//     req,
-//     secret: process.env.NEXTAUTH_SECRET
-//   });
-
-//   if (!token || token.role !== "admin") {
-//     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
-//   }
-
-//   const result = await pool.query(`
-//     SELECT 
-//       leaves.id,
-//       users.first_name || ' ' || users.last_name AS employee_name,
-//       leaves.from_date,
-//       leaves.to_date,
-//       leaves.reason,
-//       leaves.status
-//     FROM leaves
-//     JOIN users ON users.id = leaves.employee_id
-//     ORDER BY leaves.from_date DESC
-//   `);
-
-//   return NextResponse.json(result.rows);
-// }
 
 
 export async function GET(req) {
